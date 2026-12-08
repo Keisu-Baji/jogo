@@ -1,48 +1,170 @@
-<!doctype html>
-<html lang="pt-BR" data-theme="light">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="color-scheme" content="light dark" />
-    <title>Modelo de Jogo — Jogos VR</title>
-    <link rel="stylesheet" href="style.css" />
-  </head>
-  <body>
-    <div class="app">
-      <header class="top">
-        <div>
-          <span class="kicker">Modelo</span>
-          <h1 id="title">Clique no Alvo</h1>
-          <p class="subtitle">Troque este jogo pelo seu. O contrato já está pronto.</p>
-        </div>
-        <button id="restart" class="btn" type="button">Reiniciar</button>
-      </header>
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BioGato: Cuidados Felinos</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="container" id="app">
+<!-- Cabeçalho com status do jogo e botão de tema -->
+<header class="cabecalho">
+<div class="titulo-area">
+<h1>BioGato: Cuidados Felinos</h1>
+<span class="subtitulo">Ciências • 8º Ano</span>
+</div>
+<div class="controles-topo">
+<div class="status-grupo" aria-label="Status da partida">
+<span class="badge" id="indicador-rodada">Rodada 1/5</span>
+<span class="badge" id="indicador-pontos">Pontos: 0</span>
+<span class="badge coracoes" id="indicador-vidas" aria-label="Vidas restantes">❤️❤️❤️</span>
+</div>
+<button type="button" id="btn-tema" class="btn-secundario" aria-label="Alternar tema claro ou escuro">
+🌓 Tema
+</button>
+</div>
+</header>
 
-      <main>
-        <div class="hud">
-          <span class="pill">Alvos: <strong id="score">0</strong>/<span id="total">10</span></span>
-          <span class="pill">Tempo: <strong id="timer">0,0s</strong></span>
-        </div>
+<!-- Tela Inicial -->
+<section id="tela-inicio" class="tela ativa">
+<div class="cartao-boas-vindas">
+<div class="gato-destaque" aria-hidden="true">
+<!-- Ilustração simples do gato laranja em SVG -->
+<svg viewBox="0 0 120 100" class="svg-gato-mini">
+<polygon points="25,45 18,12 48,30" fill="#f97316"/>
+<polygon points="95,45 102,12 72,30" fill="#f97316"/>
+<polygon points="27,40 22,19 42,31" fill="#fed7aa"/>
+<polygon points="93,40 98,19 78,31" fill="#fed7aa"/>
+<ellipse cx="60" cy="58" rx="40" ry="34" fill="#fb923c"/>
+<ellipse cx="60" cy="66" rx="22" ry="16" fill="#ffedd5"/>
+<circle cx="44" cy="50" r="5" fill="#1e293b"/>
+<circle cx="76" cy="50" r="5" fill="#1e293b"/>
+<circle cx="45" cy="48" r="1.8" fill="#ffffff"/>
+<circle cx="77" cy="48" r="1.8" fill="#ffffff"/>
+<polygon points="56,60 64,60 60,65" fill="#f43f5e"/>
+<path d="M52,68 Q60,74 68,68" stroke="#1e293b" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+<line x1="12" y1="56" x2="36" y2="59" stroke="#475569" stroke-width="2"/>
+<line x1="12" y1="64" x2="36" y2="64" stroke="#475569" stroke-width="2"/>
+<line x1="84" y1="59" x2="108" y2="56" stroke="#475569" stroke-width="2"/>
+<line x1="84" y1="64" x2="108" y2="64" stroke="#475569" stroke-width="2"/>
+</svg>
+</div>
+<h2>Cuide do Laranjinha usando a Ciência!</h2>
+<p>
+Observe o comportamento do gato na sala de estar. <strong>Arraste o item certo</strong> até ele (ou clique no item e depois no gato) para cuidar dele do jeito certo.
+</p>
+<ul class="regras-rapidas">
+<li>🎯 Complete <strong>5 rodadas</strong> e faça pelo menos <strong>300 pontos</strong> para vencer.</li>
+<li>❤️ Você tem <strong>3 corações</strong> de bem-estar. Cuidado para não errar!</li>
+</ul>
+<button type="button" id="btn-iniciar" class="btn-principal">Começar a Cuidar</button>
+</div>
+</section>
 
-        <div id="board" class="board" aria-label="Área do jogo">
-          <p id="start-hint" class="start-hint">Clique no alvo para começar</p>
-        </div>
-      </main>
+<!-- Tela do Jogo -->
+<section id="tela-jogo" class="tela" hidden>
+<!-- Cenário: Sala de Estar -->
+<div class="sala-de-estar" id="cenario-sala">
+<div class="parede">
+<div class="janela" id="janela-sala">
+<div class="vidro"></div>
+</div>
+<div class="quadro-parede" aria-hidden="true">🐾</div>
+</div>
+<div class="chao"></div>
 
-      <footer class="bottom">
-        <p>Este é o arquivo <code>game.js</code>. Leia os comentários e adapte.</p>
-      </footer>
-    </div>
+<!-- Balão de situação do gato -->
+<div class="balao-situacao" role="status" aria-live="polite">
+<span class="tag-sentido" id="tag-sentido">Sentidos Felinos</span>
+<p id="texto-situacao">Carregando situação...</p>
+</div>
 
-    <div id="result" class="overlay" hidden>
-      <div class="modal" role="dialog" aria-modal="true" aria-labelledby="result-title">
-        <div class="modal-icon" aria-hidden="true">🎯</div>
-        <h2 id="result-title">Muito bem!</h2>
-        <p id="result-text">Você concluiu o jogo.</p>
-        <button id="play-again" class="btn btn-primary full" type="button">Jogar de novo</button>
-      </div>
-    </div>
+<!-- Área alvo onde o jogador solta ou clica no gato -->
+<button type="button" id="zona-gato" class="zona-gato" aria-label="Gato laranja na sala de estar. Solte o item aqui ou clique para aplicar o item selecionado.">
+<span class="dica-alvo" id="dica-alvo">Arraste o item até aqui</span>
+<svg viewBox="0 0 180 150" class="svg-gato-jogo" id="ilustracao-gato">
+<!-- Rabo -->
+<path class="rabo-gato" d="M132,115 Q165,95 155,65" stroke="#ea580c" stroke-width="12" fill="none" stroke-linecap="round"/>
+<!-- Corpo -->
+<ellipse cx="90" cy="110" rx="45" ry="30" fill="#fb923c"/>
+<ellipse cx="90" cy="114" rx="26" ry="20" fill="#ffedd5"/>
+<!-- Patas -->
+<ellipse cx="68" cy="134" rx="12" ry="8" fill="#fed7aa"/>
+<ellipse cx="112" cy="134" rx="12" ry="8" fill="#fed7aa"/>
+<!-- Orelhas -->
+<polygon points="52,55 44,18 76,38" fill="#f97316"/>
+<polygon points="128,55 136,18 104,38" fill="#f97316"/>
+<polygon points="55,50 49,25 71,40" fill="#fed7aa"/>
+<polygon points="125,50 131,25 109,40" fill="#fed7aa"/>
+<!-- Cabeça -->
+<ellipse cx="90" cy="68" rx="42" ry="35" fill="#fb923c"/>
+<!-- Listras na testa -->
+<path d="M82,36 L82,45 M90,34 L90,46 M98,36 L98,45" stroke="#c2410c" stroke-width="3" stroke-linecap="round"/>
+<!-- Focinho -->
+<ellipse cx="90" cy="77" rx="22" ry="15" fill="#ffedd5"/>
+<!-- Olhos -->
+<g id="olhos-gato">
+<circle cx="73" cy="60" r="6" fill="#1e293b"/>
+<circle cx="107" cy="60" r="6" fill="#1e293b"/>
+<circle cx="75" cy="58" r="2" fill="#ffffff"/>
+<circle cx="109" cy="58" r="2" fill="#ffffff"/>
+</g>
+<!-- Nariz e boca -->
+<polygon points="86,71 94,71 90,76" fill="#f43f5e"/>
+<path id="boca-gato" d="M82,81 Q90,87 98,81" stroke="#1e293b" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+<!-- Bigodes (Vibrissas) -->
+<g id="bigodes-gato" stroke="#334155" stroke-width="2" stroke-linecap="round">
+<line x1="34" y1="67" x2="64" y2="71"/>
+<line x1="32" y1="76" x2="64" y2="76"/>
+<line x1="36" y1="85" x2="64" y2="81"/>
+<line x1="116" y1="71" x2="146" y2="67"/>
+<line x1="116" y1="76" x2="148" y2="76"/>
+<line x1="116" y1="81" x2="144" y2="85"/>
+</g>
+</svg>
+</button>
+</div>
 
-    <script src="game.js"></script>
-  </body>
+<!-- Bandeja de itens para arrastar ou clicar -->
+<div class="area-itens">
+<p class="instrucao-itens" id="instrucao-acao">
+Arraste o cuidado certo até o gato (ou toque no item e depois no gato):
+</p>
+<div class="grade-itens" id="lista-itens" role="group" aria-label="Itens de cuidado disponíveis"></div>
+</div>
+
+<!-- Caixa de explicação científica após cada jogada -->
+<div id="caixa-feedback" class="caixa-feedback" hidden role="alert">
+<div class="feedback-conteudo">
+<strong id="feedback-titulo">Muito bem!</strong>
+<p id="feedback-explicacao">Explicação científica aqui.</p>
+</div>
+<button type="button" id="btn-proxima" class="btn-principal">Próxima Rodada</button>
+</div>
+</section>
+
+<!-- Tela Final -->
+<section id="tela-fim" class="tela" hidden>
+<div class="cartao-final">
+<div id="icone-final" class="icone-final" aria-hidden="true">🏆</div>
+<h2 id="titulo-final">Parabéns!</h2>
+<p id="mensagem-final">Você cuidou muito bem do gato laranja!</p>
+<div class="resumo-placar">
+<div class="placar-item">
+<span>Pontuação Final</span>
+<strong id="placar-pontos">0 / 500</strong>
+</div>
+<div class="placar-item">
+<span>Acertos</span>
+<strong id="placar-acertos">0 de 5</strong>
+</div>
+</div>
+<button type="button" id="btn-reiniciar" class="btn-principal">Jogar Novamente</button>
+</div>
+</section>
+</main>
+
+<script src="game.js"></script>
+</body>
 </html>
